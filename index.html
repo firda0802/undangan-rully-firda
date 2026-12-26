@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Walimatul Ursy — Rully Asmana & Firda Agustina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --maroon-deep: #24070b;
+      --maroon: #4a0e17;
+      --maroon-card: #380a11;
+      --gold: #e6c27a;
+      --gold-bright: #f7df9e;
+      --gold-dim: rgba(230, 194, 122, 0.35);
+      --cream: #fbf4e6;
+      --cream-muted: #e5d5b7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #120305;
+      color: var(--cream);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Bingkai Ponsel Utama */
+    .phone-frame {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 18%, #5b121d 0%, var(--maroon-deep) 78%);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+      border-left: 1px solid var(--gold-dim);
+      border-right: 1px solid var(--gold-dim);
+      padding-bottom: 84px;
+    }
+
+    /* Pola Geometris Tenun Sabbe Halus */
+    .bg-pattern {
+      position: fixed;
+      inset: 0;
+      max-width: 440px;
+      margin: 0 auto;
+      background-image:
+        linear-gradient(to right, rgba(230, 194, 122, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(230, 194, 122, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Tirai Cover Pembuka */
+    #cover-screen {
+      position: fixed;
+      inset: 0;
+      max-width: 440px;
+      margin: 0 auto;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 22px;
+      background: radial-gradient(circle at 50% 35%, #661420 0%, #1d0408 85%);
+      transition: transform 0.95s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.8s ease;
+    }
+
+    #cover-screen.opened {
+      transform: translateY(-105%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .cover-arch {
+      width: 220px;
+      height: 270px;
+      border-radius: 110px 110px 16px 16px;
+      border: 2px solid var(--gold);
+      padding: 6px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      margin-bottom: 18px;
+      background: var(--maroon-card);
+    }
+
+    .cover-arch img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 104px 104px 12px 12px;
+    }
+
+    .subtitle-gold {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .script-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 46px;
+      color: var(--gold-bright);
+      line-height: 1.15;
+      margin: 6px 0;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.6);
+    }
+
+    .date-pill {
+      display: inline-block;
+      padding: 6px 18px;
+      border: 1px solid var(--gold-dim);
+      border-radius: 999px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      letter-spacing: 2px;
+      color: var(--cream);
+      background: rgba(0, 0, 0, 0.25);
+      margin-top: 6px;
+    }
+
+    .btn-open {
+      margin-top: 24px;
+      background: linear-gradient(135deg, #f3d58d 0%, #c8963e 100%);
+      color: #24070b;
+      border: none;
+      padding: 13px 30px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(230, 194, 122, 0.35);
+      transition: transform 0.2s ease;
+    }
+
+    .btn-open:active { transform: scale(0.96); }
+
+    /* Header Bar & Pemutar Audio */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(36, 7, 11, 0.88);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--gold-dim);
+    }
+
+    .music-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--gold-bright);
+      background: rgba(230, 194, 122, 0.1);
+      border: 1px solid var(--gold-dim);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .btn-music {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      background: var(--maroon-card);
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .spin { animation: spin 6s linear infinite; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    /* Konten Section / Tab */
+    .section {
+      display: none;
+      position: relative;
+      z-index: 2;
+      padding: 22px 18px 28px;
+      animation: fadeUp 0.45s ease;
+    }
+
+    .section.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: rgba(56, 10, 17, 0.82);
+      border: 1px solid var(--gold-dim);
+      border-radius: 20px;
+      padding: 22px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .section-heading {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 16px;
+      color: var(--gold-bright);
+      letter-spacing: 1.5px;
+      margin-bottom: 12px;
+    }
+
+    .arabic-verse {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      line-height: 1.7;
+      color: var(--gold-bright);
+      margin-bottom: 12px;
+    }
+
+    .verse-translation {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 15.5px;
+      line-height: 1.6;
+      color: var(--cream-muted);
+    }
+
+    /* Countdown Grid */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .cd-box {
+      background: rgba(24, 4, 7, 0.75);
+      border: 1px solid var(--gold-dim);
+      border-radius: 12px;
+      padding: 10px 4px;
+    }
+
+    .cd-num {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .cd-label {
+      font-size: 10px;
+      color: var(--cream-muted);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* Kartu Mempelai */
+    .bride-groom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .portrait-arch {
+      width: 195px;
+      height: 245px;
+      margin: 0 auto 14px;
+      border-radius: 100px 100px 16px 16px;
+      border: 2px solid var(--gold);
+      padding: 5px;
+      background: #24070b;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .portrait-arch img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 94px 94px 12px 12px;
+    }
+
+    .person-name {
+      font-family: 'Great Vibes', cursive;
+      font-size: 36px;
+      color: var(--gold-bright);
+      margin-bottom: 4px;
+    }
+
+    .parents-text {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--cream-muted);
+    }
+
+    /* Tombol Aksi Emas */
+    .btn-gold-outline {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: rgba(230, 194, 122, 0.14);
+      color: var(--gold-bright);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Galeri Foto */
+    .gallery-main {
+      width: 100%;
+      border-radius: 16px;
+      border: 1.5px solid var(--gold);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .gallery-main img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .gallery-item {
+      border-radius: 14px;
+      border: 1px solid var(--gold-dim);
+      overflow: hidden;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Form Ucapan & Hadiah */
+    input, textarea, select {
+      width: 100%;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(20, 4, 6, 0.75);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .wish-list {
+      text-align: left;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wish-item {
+      background: rgba(24, 4, 7, 0.75);
+      border-left: 3px solid var(--gold);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+    }
+
+    .gift-box {
+      background: rgba(24, 4, 7, 0.8);
+      border: 1px dashed var(--gold);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+
+    /* Navigasi Bawah */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      background: rgba(28, 5, 8, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--gold-dim);
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 8px 4px;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--cream-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 9.5px;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .nav-btn.active {
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    .nav-icon { font-size: 15px; }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="bg-pattern"></div>
+
+    <!-- Audio Lagu Lepa-Lepa Asli -->
+    <audio id="bg-music" src="lagu_lepa_lepa.mp3" loop preload="auto"></audio>
+
+    <!-- Halaman Sampul / Tirai Pembuka -->
+    <div id="cover-screen">
+      <div class="cover-arch">
+        <img src="111151.jpg" alt="Rully Asmana & Firda Agustina">
+      </div>
+      <div class="subtitle-gold">Walimatul Ursy • Adat Bugis Makassar</div>
+      <h1 class="script-title">Rully &amp; Firda</h1>
+      <div class="date-pill">29 . 09 . 2999</div>
+      <p style="font-size:12.5px; color:var(--cream-muted); margin-top:12px;">
+        Masjid Terapung Makassar (Amirul Mukminin)
+      </p>
+      <button class="btn-open" onclick="openInvitation()">✉ Buka Undangan</button>
+    </div>
+
+    <!-- Header Atas -->
+    <div class="top-bar">
+      <div class="music-badge">
+        <span>♫</span>
+        <span>Lepa-Lepa — Bugis Makassar</span>
+      </div>
+      <button id="music-toggle" class="btn-music spin" onclick="toggleMusic()" title="Putar / Jeda Lagu">♪</button>
+    </div>
+
+    <!-- TAB 1: AR-RUM & BERANDA -->
+    <section id="tab-arrum" class="section active">
+      <div class="card">
+        <div class="subtitle-gold">Walimatul Ursy</div>
+        <h2 class="script-title">Rully &amp; Firda</h2>
+        <p style="font-size:13.5px; color:var(--cream);">Sabtu, 29 September 2999</p>
+        <p style="font-size:12.5px; color:var(--cream-muted); margin-top:3px;">Masjid Terapung Makassar</p>
+
+        <div class="countdown-grid">
+          <div class="cd-box"><div class="cd-num" id="cd-days">00</div><div class="cd-label">Hari</div></div>
+          <div class="cd-box"><div class="cd-num" id="cd-hours">00</div><div class="cd-label">Jam</div></div>
+          <div class="cd-box"><div class="cd-num" id="cd-mins">00</div><div class="cd-label">Menit</div></div>
+          <div class="cd-box"><div class="cd-num" id="cd-secs">00</div><div class="cd-label">Detik</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">QS. Ar-Rum : 21</div>
+        <div class="arabic-verse">
+          وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَوَدَّةً وَرَحْمَةً
+        </div>
+        <p class="verse-translation">
+          “Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu isteri-isteri dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.”
+        </p>
+      </div>
+    </section>
+
+    <!-- TAB 2: MEMPELAI -->
+    <section id="tab-mempelai" class="section">
+      <div class="card">
+        <div class="section-heading">Assalamu'alaikum Wr. Wb.</div>
+        <p style="font-size:13px; color:var(--cream-muted); line-height:1.6;">
+          Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami:
+        </p>
+      </div>
+
+      <div class="bride-groom-grid">
+        <div class="card">
+          <div class="portrait-arch">
+            <img src="111156.jpg" alt="Rully Asmana">
+          </div>
+          <div class="subtitle-gold">Mempelai Pria</div>
+          <h3 class="person-name">Rully Asmana</h3>
+          <p class="parents-text">
+            Putra dari<br>
+            <strong>Bapak Rustam</strong> &amp; <strong>Ibu Santi</strong>
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="portrait-arch">
+            <img src="111155.jpg" alt="Firda Agustina">
+          </div>
+          <div class="subtitle-gold">Mempelai Wanita</div>
+          <h3 class="person-name">Firda Agustina</h3>
+          <p class="parents-text">
+            Putri dari<br>
+            <strong>Bapak John</strong> &amp; <strong>Ibu Hasma</strong>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ACARA & LOKASI -->
+    <section id="tab-acara" class="section">
+      <div class="card">
+        <div class="section-heading">Akad Nikah &amp; Mappacci</div>
+        <p style="font-size:15px; font-weight:600; color:var(--gold-bright);">Sabtu, 29 September 2999</p>
+        <p style="font-size:13px; color:var(--cream); margin-top:4px;">Pukul 09.00 WITA – Selesai</p>
+        <hr style="border:0; border-top:1px solid var(--gold-dim); margin:14px 0;">
+        <p style="font-size:14px; font-weight:600; color:var(--cream);">Masjid Terapung Makassar</p>
+        <p style="font-size:12.5px; color:var(--cream-muted); margin-top:4px; line-height:1.5;">
+          Masjid Amirul Mukminin, Anjungan Pantai Losari, Jl. Penghibur, Kota Makassar, Sulawesi Selatan
+        </p>
+        <a class="btn-gold-outline" href="https://www.google.com/maps/search/?api=1&query=Masjid+Terapung+Amirul+Mukminin+Makassar" target="_blank" rel="noopener">
+          📍 Buka Google Maps
+        </a>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">Resepsi Adat Bugis</div>
+        <p style="font-size:15px; font-weight:600; color:var(--gold-bright);">Sabtu, 29 September 2999</p>
+        <p style="font-size:13px; color:var(--cream); margin-top:4px;">Pukul 11.30 WITA – Selesai</p>
+        <p style="font-size:12.5px; color:var(--cream-muted); margin-top:6px;">
+          Bertempat di Masjid Terapung Makassar (Amirul Mukminin)
+        </p>
+      </div>
+    </section>
+
+    <!-- TAB 4: GALERI -->
+    <section id="tab-galeri" class="section">
+      <div class="card">
+        <div class="section-heading">Galeri Adat Bugis</div>
+        <div class="gallery-main">
+          <img src="111151.jpg" alt="Pelaminan Baju Bodo Hijau Zamrud">
+        </div>
+        <div class="gallery-grid">
+          <div class="gallery-item"><img src="111153.jpg" alt="Dermaga Baju Bodo Kuning Emas"></div>
+          <div class="gallery-item"><img src="111154.jpg" alt="Baju Bodo Biru Kerajaan"></div>
+          <div class="gallery-item"><img src="111156.jpg" alt="Rully Asmana Adat Bugis"></div>
+          <div class="gallery-item"><img src="111155.jpg" alt="Firda Agustina Baju Bodo"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: UCAPAN & DOA -->
+    <section id="tab-ucapan" class="section">
+      <div class="card">
+        <div class="section-heading">Ucapan &amp; Doa Restu</div>
+        <form onsubmit="addWish(event)">
+          <input type="text" id="guest-name" placeholder="Nama Anda" required>
+          <select id="guest-status">
+            <option value="Hadir">InsyaAllah Hadir</option>
+            <option value="Doa Restu">Berhalangan, Kirim Doa</option>
+          </select>
+          <textarea id="guest-msg" rows="3" placeholder="Tuliskan ucapan & doa untuk Rully & Firda..." required></textarea>
+          <button type="submit" class="btn-open" style="margin-top:4px; width:100%;">Kirim Ucapan</button>
+        </form>
+
+        <div class="wish-list" id="wish-list">
+          <div class="wish-item">
+            <strong>Keluarga Besar Makassar</strong> • <span style="color:var(--gold);">Hadir</span>
+            <p style="margin-top:4px; color:var(--cream-muted);">Barakallahu lakuma wa baraka 'alaikuma. Semoga menjadi keluarga sakinah, mawaddah, warahmah.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: HADIAH DIGITAL -->
+    <section id="tab-hadiah" class="section">
+      <div class="card">
+        <div class="section-heading">Tanda Kasih</div>
+        <p style="font-size:12.5px; color:var(--cream-muted); line-height:1.5;">
+          Doa restu Bapak/Ibu/Saudara/i merupakan karunia yang sangat berarti bagi kami. Jika ingin mengirimkan tanda kasih secara digital:
+        </p>
+        <div class="gift-box">
+          <div class="subtitle-gold">Bank Mandiri / BNI</div>
+          <p style="font-size:17px; font-weight:700; color:var(--gold-bright); margin:6px 0;" id="rek-num">1490012345678</p>
+          <p style="font-size:12.5px; color:var(--cream);">a.n. Rully Asmana / Firda Agustina</p>
+          <button class="btn-gold-outline" onclick="copyRek()">📋 Salin Nomor Rekening</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: PENUTUP -->
+    <section id="tab-penutup" class="section">
+      <div class="card">
+        <div class="cover-arch" style="width:170px; height:210px;">
+          <img src="111154.jpg" alt="Rully & Firda">
+        </div>
+        <div class="section-heading">Terima Kasih</div>
+        <p style="font-size:13px; color:var(--cream-muted); line-height:1.65;">
+          Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kedua mempelai.
+        </p>
+        <p style="font-size:13px; color:var(--gold-bright); margin-top:12px;">
+          Wassalamu'alaikum Warahmatullahi Wabarakatuh
+        </p>
+        <h3 class="script-title" style="font-size:38px; margin-top:10px;">Rully &amp; Firda</h3>
+        <p style="font-size:11.5px; color:var(--cream-muted);">
+          Kel. Bpk. Rustam &amp; Ibu Santi • Kel. Bpk. John &amp; Ibu Hasma
+        </p>
+      </div>
+    </section>
+
+    <!-- Navigasi Bawah 7 Tab -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="switchTab('tab-arrum', this)"><span class="nav-icon">📖</span>Ar-Rum</button>
+      <button class="nav-btn" onclick="switchTab('tab-mempelai', this)"><span class="nav-icon">💍</span>Mempelai</button>
+      <button class="nav-btn" onclick="switchTab('tab-acara', this)"><span class="nav-icon">📅</span>Acara</button>
+      <button class="nav-btn" onclick="switchTab('tab-galeri', this)"><span class="nav-icon">🖼️</span>Galeri</button>
+      <button class="nav-btn" onclick="switchTab('tab-ucapan', this)"><span class="nav-icon">💬</span>Ucapan</button>
+      <button class="nav-btn" onclick="switchTab('tab-hadiah', this)"><span class="nav-icon">🎁</span>Hadiah</button>
+      <button class="nav-btn" onclick="switchTab('tab-penutup', this)"><span class="nav-icon">🤍</span>Penutup</button>
+    </nav>
+  </div>
+
+  <script>
+    const audio = document.getElementById('bg-music');
+    const musicBtn = document.getElementById('music-toggle');
+
+    function openInvitation() {
+      document.getElementById('cover-screen').classList.add('opened');
+      audio.play().then(() => {
+        musicBtn.classList.add('spin');
+      }).catch(() => {
+        musicBtn.classList.remove('spin');
+      });
+    }
+
+    function toggleMusic() {
+      if (audio.paused) {
+        audio.play();
+        musicBtn.classList.add('spin');
+      } else {
+        audio.pause();
+        musicBtn.classList.remove('spin');
+      }
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Countdown menuju 29 September 2999 09:00 WITA
+    const targetDate = new Date('2999-09-29T09:00:00+08:00').getTime();
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = Math.max(0, targetDate - now);
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cd-days').textContent = String(days);
+      document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    function addWish(e) {
+      e.preventDefault();
+      const name = document.getElementById('guest-name').value.trim();
+      const status = document.getElementById('guest-status').value;
+      const msg = document.getElementById('guest-msg').value.trim();
+      if (!name || !msg) return;
+
+      const list = document.getElementById('wish-list');
+      const item = document.createElement('div');
+      item.className = 'wish-item';
+      item.innerHTML = `<strong>${name}</strong> • <span style="color:var(--gold);">${status}</span><p style="margin-top:4px; color:var(--cream-muted);">${msg}</p>`;
+      list.prepend(item);
+      e.target.reset();
+    }
+
+    function copyRek() {
+      const rek = document.getElementById('rek-num').textContent;
+      navigator.clipboard.writeText(rek).then(() => {
+        alert('Nomor rekening berhasil disalin: ' + rek);
+      });
+    }
+  </script>
+</body>
+</html>
